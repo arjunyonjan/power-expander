@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shortcut Expander — Google Material 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #f5f7fb;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            padding: 32px 24px;
+            color: #1e293b;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        /* Header */
+        .header {
+            margin-bottom: 32px;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+        }
+        .header p {
+            color: #5b6e8c;
+            margin-top: 8px;
+            font-size: 1rem;
+        }
+        /* Grid */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+        }
+        /* Cards */
+        .card {
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.2s ease;
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .card:hover {
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1);
+        }
+        .card-header {
+            padding: 24px 28px 12px 28px;
+            border-bottom: 1px solid #eff3f8;
+        }
+        .card-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-content {
+            padding: 24px 28px;
+        }
+        /* Form elements */
+        .form-group {
+            margin-bottom: 24px;
+        }
+        label {
+            display: block;
+            font-weight: 500;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #5b6e8c;
+            margin-bottom: 8px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 14px 16px;
+            font-family: 'Inter', monospace;
+            font-size: 0.95rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            background: #ffffff;
+            transition: all 0.2s;
+            outline: none;
+            color: #0f172a;
+        }
+        input:focus, textarea:focus {
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42,82,152,0.1);
+        }
+        textarea {
+            resize: vertical;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+        }
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        button {
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+        button.primary {
+            background: #2a5298;
+            color: white;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        button.primary:hover {
+            background: #1e3c72;
+            transform: scale(1.02);
+        }
+        button.danger {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+        button.danger:hover {
+            background: #fecaca;
+        }
+        button.secondary {
+            background: #eef2ff;
+            color: #2a5298;
+        }
+        /* Table */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 20px;
+            margin-top: 16px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            text-align: left;
+            padding: 12px 8px;
+            background: #f8fafc;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #475569;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #f0f2f5;
+            font-size: 0.9rem;
+        }
+        .shortcut-alias {
+            font-family: monospace;
+            font-weight: 600;
+            background: #eef2ff;
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+        }
+        .logs-container {
+            max-height: 320px;
+            overflow-y: auto;
+            border-radius: 20px;
+            background: #fafcff;
+            padding: 8px;
+        }
+        .log-entry {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            padding: 10px 12px;
+            border-bottom: 1px solid #ecf3fa;
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .log-time {
+            color: #8896b0;
+            font-size: 0.7rem;
+        }
+        .log-alias {
+            background: #eef2ff;
+            padding: 2px 8px;
+            border-radius: 30px;
+            font-weight: 600;
+            color: #2a5298;
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e293b;
+            line-height: 1.2;
+        }
+        .stat-label {
+            color: #5b6e8c;
+            font-size: 0.8rem;
+        }
+        hr {
+            margin: 20px 0;
+            border: none;
+            border-top: 1px solid #ecf3fa;
+        }
+        @media (max-width: 900px) {
+            .dashboard { grid-template-columns: 1fr; }
+            body { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>⚡ Shortcut Expander</h1>
+        <p>Type alias + <kbd style="background:#eef2ff;padding:2px 8px;border-radius:20px;">TAB</kbd> in PowerShell → expands & copies to clipboard</p>
+    </div>
+
+    <div class="dashboard">
+        <!-- Left: Manage Shortcuts -->
+        <div class="card">
+            <div class="card-header">
+                <h2>✏️ Manage shortcuts</h2>
+            </div>
+            <div class="card-content">
+                <form id="shortcutForm">
+                    <div class="form-group">
+                        <label>Alias</label>
+                        <input type="text" id="alias" placeholder="e.g., g, thanks, forloop" autocomplete="off" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Expansion text (supports code, URLs, templates)</label>
+                        <textarea id="value" rows="5" placeholder="Paste any text, code snippet, or URL..."></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button type="submit" class="primary">➕ Add / Update</button>
+                        <button type="button" id="clearBtn" class="secondary">Clear</button>
+                    </div>
+                </form>
+
+                <hr>
+                <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                    <h3 style="font-weight: 500;">📋 All shortcuts</h3>
+                    <span style="font-size:0.7rem; color:#8896b0;" id="shortcutCountBadge"></span>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr><th>Alias</th><th>Preview</th><th style="width:100px">Action</th></tr>
+                        </thead>
+                        <tbody id="shortcutsList"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Stats & Logs -->
+        <div class="card">
+            <div class="card-header">
+                <h2>📊 Activity</h2>
+            </div>
+            <div class="card-content">
+                <div style="display: flex; gap: 32px; margin-bottom: 24px;">
+                    <div>
+                        <div class="stat-number" id="totalCount">0</div>
+                        <div class="stat-label">total shortcuts</div>
+                    </div>
+                    <div>
+                        <div class="stat-number" id="totalExpansions">0</div>
+                        <div class="stat-label">expansions</div>
+                    </div>
+                    <div>
+                        <div class="stat-label">last expansion</div>
+                        <div id="lastExpansion" style="font-size:0.8rem; color:#2a5298;">Never</div>
+                    </div>
+                </div>
+                <button id="clearLogsBtn" class="danger" style="margin-bottom: 20px;">🗑️ Clear logs</button>
+                
+                <h3 style="font-weight: 500; margin-bottom: 12px;">📜 Live expansion log</h3>
+                <div id="logs" class="logs-container">
+                    <div style="text-align:center; color:#8896b0;">Loading...</div>
+                </div>
+                <div style="margin-top: 16px;">
+                    <button id="refreshLogsBtn" class="secondary">⟳ Refresh</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let shortcuts = {};
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        return text.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    async function loadShortcuts() {
+        const res = await fetch('/api/list');
+        shortcuts = await res.json();
+        const tbody = document.getElementById('shortcutsList');
+        tbody.innerHTML = '';
+        let count = 0;
+        for (const alias in shortcuts) {
+            count++;
+            const value = shortcuts[alias];
+            const preview = value.length > 55 ? value.substring(0, 55) + '…' : value;
+            const row = tbody.insertRow();
+            row.insertCell(0).innerHTML = '<span class="shortcut-alias">' + escapeHtml(alias) + '</span>';
+            row.insertCell(1).innerHTML = escapeHtml(preview);
+            const actionCell = row.insertCell(2);
+            const editBtn = document.createElement('button');
+            editBtn.textContent = 'Edit';
+            editBtn.className = 'secondary';
+            editBtn.style.marginRight = '8px';
+            editBtn.onclick = (function(a) { return function() { editShortcut(a); }; })(alias);
+            const delBtn = document.createElement('button');
+            delBtn.textContent = 'Del';
+            delBtn.className = 'danger';
+            delBtn.onclick = (function(a) { return function() { deleteShortcut(a); }; })(alias);
+            actionCell.appendChild(editBtn);
+            actionCell.appendChild(delBtn);
+        }
+        document.getElementById('shortcutCountBadge').innerText = count ? count + ' shortcuts' : '';
+    }
+
+    async function loadLogs() {
+        const res = await fetch('/api/logs');
+        const logs = await res.json();
+        const logsDiv = document.getElementById('logs');
+        logsDiv.innerHTML = '';
+        if (logs.length === 0) {
+            logsDiv.innerHTML = '<div style="text-align:center;color:#8896b0;">✨ No expansions yet — type alias + TAB in PowerShell</div>';
+            return;
+        }
+        for (const log of logs) {
+            const div = document.createElement('div');
+            div.className = 'log-entry';
+            div.innerHTML = '<span class="log-time">' + escapeHtml(log.timestamp) + '</span> <span class="log-alias">' + escapeHtml(log.alias) + '</span> → <span style="font-family:monospace;">' + escapeHtml(log.preview) + '</span>';
+            logsDiv.appendChild(div);
+        }
+    }
+
+    async function loadStats() {
+        const res = await fetch('/api/stats');
+        const stats = await res.json();
+        document.getElementById('totalCount').innerText = stats.totalShortcuts;
+        document.getElementById('totalExpansions').innerText = stats.totalExpansions;
+        document.getElementById('lastExpansion').innerText = stats.lastExpansion || 'Never';
+    }
+
+    function editShortcut(alias) {
+        document.getElementById('alias').value = alias;
+        document.getElementById('value').value = shortcuts[alias];
+        document.getElementById('alias').focus();
+    }
+
+    async function deleteShortcut(alias) {
+        if (confirm('Delete "' + alias + '"?')) {
+            await fetch('/api/delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ alias })
+            });
+            await loadShortcuts();
+            await loadStats();
+        }
+    }
+
+    document.getElementById('shortcutForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const alias = document.getElementById('alias').value.trim();
+        const value = document.getElementById('value').value;
+        if (!alias || !value) {
+            alert('Please fill both alias and expansion text');
+            return;
+        }
+        await fetch('/api/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ alias, value })
+        });
+        document.getElementById('alias').value = '';
+        document.getElementById('value').value = '';
+        await loadShortcuts();
+        await loadStats();
+    });
+
+    document.getElementById('clearLogsBtn').addEventListener('click', async () => {
+        if (confirm('Clear all expansion logs?')) {
+            await fetch('/api/clear-logs', { method: 'POST' });
+            await loadLogs();
+            await loadStats();
+        }
+    });
+
+    document.getElementById('refreshLogsBtn').addEventListener('click', () => loadLogs());
+    document.getElementById('clearBtn').addEventListener('click', () => {
+        document.getElementById('alias').value = '';
+        document.getElementById('value').value = '';
+    });
+
+    setInterval(() => { loadLogs(); loadStats(); }, 4000);
+    loadShortcuts();
+    loadLogs();
+    loadStats();
+</script>
+</body>
+</html>

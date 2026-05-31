@@ -1,0 +1,9 @@
+﻿# Ignore expansion logs
+expansion.log
+
+# Ignore Node modules (if you ever add any)
+node_modules/
+
+# Ignore editor files
+.vscode/
+.idea/

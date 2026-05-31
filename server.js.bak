@@ -1,0 +1,366 @@
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const PORT = 3000;
+const FILE = 'shortcuts.json';
+const LOG_FILE = 'expansion.log';
+
+// Ensure log file exists
+if (!fs.existsSync(LOG_FILE)) {
+    fs.writeFileSync(LOG_FILE, '', 'utf8');
+}
+
+// Log function
+function logExpansion(alias, value) {
+    const timestamp = new Date().toISOString();
+    const logEntry = `[${timestamp}] ${alias} -> ${value.substring(0, 100)}${value.length > 100 ? '...' : ''}\n`;
+    fs.appendFileSync(LOG_FILE, logEntry, 'utf8');
+}
+
+const html = `<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .snippet-textarea {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        .log-entry {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 4px;
+        }
+        .log-entry:hover {
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="p-8 bg-gray-100">
+    <div class="max-w-6xl mx-auto">
+        <h1 class="text-3xl font-bold mb-2">🚀 Shortcut Expander</h1>
+        <p class="text-gray-600 mb-6">Breevy-like text expansion system</p>
+        
+        <div class="grid grid-cols-2 gap-6">
+            <!-- Left Panel: CRUD -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-xl font-bold mb-4">📝 Manage Shortcuts</h2>
+                
+                <form id="shortcutForm" class="mb-6">
+                    <div class="mb-4">
+                        <label class="block text-sm font-bold mb-2">Alias</label>
+                        <input type="text" id="alias" placeholder="e.g., thanks, forloop, sig" 
+                               class="w-full border p-2 rounded font-mono" required>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-bold mb-2">Expansion Text</label>
+                        <textarea id="value" rows="6" 
+                                  placeholder="Enter text, code, or template here..."
+                                  class="w-full border p-2 rounded font-mono snippet-textarea"></textarea>
+                    </div>
+                    
+                    <div class="flex gap-2">
+                        <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 flex-1">
+                            ➕ Add / Update
+                        </button>
+                        <button type="button" id="clearBtn" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+                            Clear Form
+                        </button>
+                    </div>
+                </form>
+                
+                <div>
+                    <h3 class="font-bold mb-2">Existing Shortcuts</h3>
+                    <div class="border rounded overflow-auto max-h-96">
+                        <table class="w-full">
+                            <thead class="bg-gray-100">
+                                <tr><th class="p-2 text-left">Alias</th>
+                                    <th class="p-2 text-left">Preview</th>
+                                    <th class="p-2 text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="shortcutsList"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Panel: Logs & Info -->
+            <div class="space-y-6">
+                <!-- Stats Panel -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-xl font-bold mb-4">📊 Statistics</h2>
+                    <div id="stats" class="space-y-2">
+                        <p>Total shortcuts: <span id="totalCount" class="font-bold">0</span></p>
+                        <p>Total expansions: <span id="totalExpansions" class="font-bold">0</span></p>
+                        <p>Last expansion: <span id="lastExpansion" class="text-sm text-gray-600">Never</span></p>
+                    </div>
+                    <button id="clearLogsBtn" class="mt-4 bg-red-500 text-white px-3 py-1 rounded text-sm hover:bg-red-600">
+                        Clear Logs
+                    </button>
+                </div>
+                
+                <!-- Live Logs -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h2 class="text-xl font-bold mb-4">📋 Expansion Logs (Live)</h2>
+                    <div id="logs" class="border rounded p-2 h-96 overflow-y-auto bg-gray-50">
+                        <div class="text-gray-500 text-center">Loading logs...</div>
+                    </div>
+                    <button id="refreshLogsBtn" class="mt-4 bg-gray-500 text-white px-3 py-1 rounded text-sm hover:bg-gray-600">
+                        Refresh Logs
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let shortcuts = {};
+        
+        // Load all data
+        async function loadData() {
+            await loadShortcuts();
+            await loadLogs();
+            await loadStats();
+        }
+        
+        // Load shortcuts
+        async function loadShortcuts() {
+            const res = await fetch('/api/list');
+            shortcuts = await res.json();
+            const tbody = document.getElementById('shortcutsList');
+            tbody.innerHTML = '';
+            for (const [alias, value] of Object.entries(shortcuts)) {
+                const preview = value.length > 50 ? value.substring(0, 50) + '...' : value;
+                tbody.innerHTML += \`
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="p-2 font-mono font-bold">\${escapeHtml(alias)}</td>
+                        <td class="p-2 text-sm">\${escapeHtml(preview)}</td>
+                        <td class="p-2 text-center">
+                            <button onclick="editShortcut('\${escapeHtml(alias)}')" 
+                                    class="bg-yellow-500 text-white px-2 py-1 rounded text-sm mr-1">Edit</button>
+                            <button onclick="deleteShortcut('\${escapeHtml(alias)}')" 
+                                    class="bg-red-500 text-white px-2 py-1 rounded text-sm">Del</button>
+                        </td>
+                    </tr>
+                \`;
+            }
+        }
+        
+        // Load logs
+        async function loadLogs() {
+            const res = await fetch('/api/logs');
+            const logs = await res.json();
+            const logsDiv = document.getElementById('logs');
+            if (logs.length === 0) {
+                logsDiv.innerHTML = '<div class="text-gray-500 text-center">No expansions yet. Type an alias + TAB in PowerShell!</div>';
+                return;
+            }
+            logsDiv.innerHTML = logs.map(log => 
+                `<div class="log-entry">
+                    <span class="text-gray-500 text-xs">\${log.timestamp}</span>
+                    <span class="font-bold text-blue-600">\${escapeHtml(log.alias)}</span>
+                    <span class="text-gray-600">→</span>
+                    <span class="text-sm">\${escapeHtml(log.preview)}</span>
+                </div>`
+            ).join('');
+            logsDiv.scrollTop = 0;
+        }
+        
+        // Load stats
+        async function loadStats() {
+            const res = await fetch('/api/stats');
+            const stats = await res.json();
+            document.getElementById('totalCount').textContent = stats.totalShortcuts;
+            document.getElementById('totalExpansions').textContent = stats.totalExpansions;
+            document.getElementById('lastExpansion').textContent = stats.lastExpansion || 'Never';
+        }
+        
+        // Add/Update shortcut
+        document.getElementById('shortcutForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const alias = document.getElementById('alias').value.trim();
+            const value = document.getElementById('value').value;
+            
+            if (!alias || !value) {
+                alert('Please fill in both fields');
+                return;
+            }
+            
+            await fetch('/api/add', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({alias, value})
+            });
+            
+            document.getElementById('alias').value = '';
+            document.getElementById('value').value = '';
+            await loadShortcuts();
+            await loadStats();
+        });
+        
+        // Edit shortcut
+        window.editShortcut = (alias) => {
+            document.getElementById('alias').value = alias;
+            document.getElementById('value').value = shortcuts[alias];
+            document.getElementById('alias').focus();
+        };
+        
+        // Delete shortcut
+        window.deleteShortcut = async (alias) => {
+            if (confirm(`Delete "${alias}"?`)) {
+                await fetch('/api/delete', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({alias})
+                });
+                await loadShortcuts();
+                await loadStats();
+            }
+        };
+        
+        // Clear logs
+        document.getElementById('clearLogsBtn').addEventListener('click', async () => {
+            if (confirm('Clear all expansion logs?')) {
+                await fetch('/api/clear-logs', {method: 'POST'});
+                await loadLogs();
+                await loadStats();
+            }
+        });
+        
+        // Refresh logs
+        document.getElementById('refreshLogsBtn').addEventListener('click', () => {
+            loadLogs();
+        });
+        
+        // Clear form
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            document.getElementById('alias').value = '';
+            document.getElementById('value').value = '';
+        });
+        
+        // Auto-refresh logs every 3 seconds
+        setInterval(() => {
+            loadLogs();
+            loadStats();
+        }, 3000);
+        
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Initial load
+        loadData();
+    </script>
+</body>
+</html>`;
+
+const server = http.createServer((req, res) => {
+    // Serve HTML UI
+    if (req.url === '/') {
+        res.writeHead(200, {'Content-Type': 'text/html'});
+        res.end(html);
+    }
+    // List all shortcuts
+    else if (req.url === '/api/list') {
+        const data = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : {};
+        res.writeHead(200, {'Content-Type': 'application/json'});
+        res.end(JSON.stringify(data));
+    }
+    // Add or update shortcut
+    else if (req.url === '/api/add' && req.method === 'POST') {
+        let body = '';
+        req.on('data', c => body += c);
+        req.on('end', () => {
+            const {alias, value} = JSON.parse(body);
+            const data = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : {};
+            data[alias] = value;
+            fs.writeFileSync(FILE, JSON.stringify(data, null, 2), 'utf8');
+            res.writeHead(200, {'Content-Type': 'application/json'});
+            res.end(JSON.stringify({ok: true}));
+        });
+    }
+    // Delete shortcut
+    else if (req.url === '/api/delete' && req.method === 'POST') {
+        let body = '';
+        req.on('data', c => body += c);
+        req.on('end', () => {
+            const {alias} = JSON.parse(body);
+            const data = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : {};
+            delete data[alias];
+            fs.writeFileSync(FILE, JSON.stringify(data, null, 2), 'utf8');
+            res.writeHead(200, {'Content-Type': 'application/json'});
+            res.end(JSON.stringify({ok: true}));
+        });
+    }
+    // Get logs
+    else if (req.url === '/api/logs') {
+        const logs = fs.existsSync(LOG_FILE) ? fs.readFileSync(LOG_FILE, 'utf8') : '';
+        const logEntries = logs.split('\n').filter(l => l.trim()).map(l => {
+            const match = l.match(/\[(.*?)\] (.*?) -> (.*)/);
+            if (match) {
+                return {
+                    timestamp: match[1],
+                    alias: match[2],
+                    preview: match[3]
+                };
+            }
+            return null;
+        }).filter(l => l).reverse().slice(0, 100); // Last 100 logs
+        res.writeHead(200, {'Content-Type': 'application/json'});
+        res.end(JSON.stringify(logEntries));
+    }
+    // Get statistics
+    else if (req.url === '/api/stats') {
+        const data = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : {};
+        const totalShortcuts = Object.keys(data).length;
+        const logs = fs.existsSync(LOG_FILE) ? fs.readFileSync(LOG_FILE, 'utf8') : '';
+        const totalExpansions = logs.split('\n').filter(l => l.trim()).length;
+        const lastLogLine = logs.split('\n').filter(l => l.trim()).pop();
+        let lastExpansion = null;
+        if (lastLogLine) {
+            const match = lastLogLine.match(/\[(.*?)\]/);
+            if (match) lastExpansion = match[1];
+        }
+        res.writeHead(200, {'Content-Type': 'application/json'});
+        res.end(JSON.stringify({totalShortcuts, totalExpansions, lastExpansion}));
+    }
+    // Clear logs
+    else if (req.url === '/api/clear-logs' && req.method === 'POST') {
+        fs.writeFileSync(LOG_FILE, '', 'utf8');
+        res.writeHead(200, {'Content-Type': 'application/json'});
+        res.end(JSON.stringify({ok: true}));
+    }
+    // Log expansion (called from PowerShell)
+    else if (req.url === '/api/log' && req.method === 'POST') {
+        let body = '';
+        req.on('data', c => body += c);
+        req.on('end', () => {
+            const {alias, value} = JSON.parse(body);
+            const timestamp = new Date().toISOString();
+            const logEntry = `[${timestamp}] ${alias} -> ${value.substring(0, 100)}${value.length > 100 ? '...' : ''}\n`;
+            fs.appendFileSync(LOG_FILE, logEntry, 'utf8');
+            res.writeHead(200, {'Content-Type': 'application/json'});
+            res.end(JSON.stringify({ok: true}));
+        });
+    }
+    else {
+        res.writeHead(404);
+        res.end();
+    }
+});
+
+server.listen(PORT, () => {
+    console.log('🚀 Breevy-like Shortcut Expander');
+    console.log(`   UI: http://localhost:${PORT}`);
+    console.log(`   Data: ${FILE}`);
+    console.log(`   Logs: ${LOG_FILE}`);
+    const cmd = process.platform === 'win32' ? 'start' : (process.platform === 'darwin' ? 'open' : 'xdg-open');
+    require('child_process').exec(`${cmd} http://localhost:${PORT}`);
+});
