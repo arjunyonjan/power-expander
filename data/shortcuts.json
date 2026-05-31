@@ -1,5 +1,6 @@
-﻿{
-    "g": "https://google.com",
-    "thanks": "Thank you for your help! Best regards",
-    "forloop": "for (let i = 0; i < array.length; i++) { console.log(array[i]); }"
+{
+    "g":  "https://google.com",
+    "thanks":  "Thank you for your help! Best regards",
+    "forloop":  "for (let i = 0; i \u003c array.length; i++) { console.log(array[i]); }",
+    "sig":  "Best regards,\nArjun\nCTO | Power Expander\nEmail: arjun@example.com\nGitHub: github.com/arjunyonjan"
 }
