@@ -1,0 +1,5 @@
+﻿{
+    "g": "https://google.com",
+    "thanks": "Thank you for your help! Best regards",
+    "forloop": "for (let i = 0; i < array.length; i++) { console.log(array[i]); }"
+}

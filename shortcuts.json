@@ -1,4 +1,0 @@
-{
-  "thanks": "Thank you for your help!",
-  "forloop": "for (let i = 0; i < array.length; i++) { console.log(array[i]); }"
-}

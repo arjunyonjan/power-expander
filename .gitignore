@@ -1,9 +1,16 @@
-﻿# Ignore expansion logs
+﻿# Logs
 expansion.log
+*.log
 
-# Ignore Node modules (if you ever add any)
-node_modules/
+# OS junk
+.DS_Store
+Thumbs.db
 
-# Ignore editor files
+# Editor files
 .vscode/
 .idea/
+*.swp
+
+# Temporary files
+*.bak
+*-simple.js
