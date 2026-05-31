@@ -3,103 +3,105 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shortcut Expander — Google Material 2026</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <title>Shortcut Expander — Gemini style</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            background: #f5f7fb;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            padding: 32px 24px;
-            color: #1e293b;
+            background: #ffffff;
+            font-family: 'Google Sans', 'Inter', system-ui, -apple-system, sans-serif;
+            color: #1f1f1f;
+            padding: 24px 32px;
         }
         .container {
-            max-width: 1400px;
+            max-width: 1280px;
             margin: 0 auto;
         }
         /* Header */
         .header {
             margin-bottom: 32px;
+            border-bottom: 1px solid #e8eaed;
+            padding-bottom: 20px;
         }
         .header h1 {
-            font-size: 2.5rem;
-            font-weight: 600;
-            background: linear-gradient(135deg, #1e3c72, #2a5298);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            letter-spacing: -0.02em;
+            font-size: 2rem;
+            font-weight: 500;
+            background: none;
+            color: #1a73e8;
+            letter-spacing: -0.01em;
         }
         .header p {
-            color: #5b6e8c;
-            margin-top: 8px;
-            font-size: 1rem;
+            color: #5f6368;
+            margin-top: 6px;
+            font-size: 0.9rem;
+        }
+        kbd {
+            background: #f1f3f4;
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-family: monospace;
+            font-size: 0.8rem;
         }
         /* Grid */
-        .dashboard {
+        .grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 28px;
+            gap: 24px;
         }
         /* Cards */
         .card {
             background: #ffffff;
-            border-radius: 28px;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 4px rgba(0,0,0,0.05);
-            transition: all 0.2s ease;
-            overflow: hidden;
-            border: 1px solid rgba(0,0,0,0.05);
+            border-radius: 24px;
+            border: 1px solid #e8eaed;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03), 0 1px 1px rgba(0,0,0,0.02);
+            transition: box-shadow 0.2s;
         }
         .card:hover {
-            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
         }
         .card-header {
-            padding: 24px 28px 12px 28px;
-            border-bottom: 1px solid #eff3f8;
+            padding: 20px 24px 8px 24px;
         }
         .card-header h2 {
-            font-size: 1.5rem;
-            font-weight: 600;
-            color: #0f172a;
+            font-size: 1.25rem;
+            font-weight: 500;
+            color: #202124;
             display: flex;
             align-items: center;
             gap: 8px;
         }
         .card-content {
-            padding: 24px 28px;
+            padding: 8px 24px 24px 24px;
         }
-        /* Form elements */
+        /* Form */
         .form-group {
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }
         label {
             display: block;
+            font-size: 0.8rem;
             font-weight: 500;
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #5b6e8c;
-            margin-bottom: 8px;
+            color: #5f6368;
+            margin-bottom: 6px;
         }
         input, textarea {
             width: 100%;
-            padding: 14px 16px;
-            font-family: 'Inter', monospace;
-            font-size: 0.95rem;
-            border: 1px solid #e2e8f0;
+            padding: 12px 14px;
+            font-family: 'Google Sans Mono', monospace;
+            font-size: 0.9rem;
+            border: 1px solid #dadce0;
             border-radius: 20px;
             background: #ffffff;
             transition: all 0.2s;
             outline: none;
-            color: #0f172a;
         }
         input:focus, textarea:focus {
-            border-color: #2a5298;
-            box-shadow: 0 0 0 3px rgba(42,82,152,0.1);
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 2px rgba(26,115,232,0.2);
         }
         textarea {
             resize: vertical;
-            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-family: monospace;
         }
         .button-group {
             display: flex;
@@ -107,41 +109,42 @@
             margin-top: 8px;
         }
         button {
-            padding: 10px 20px;
+            padding: 8px 20px;
             border-radius: 40px;
             font-weight: 500;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             border: none;
             cursor: pointer;
             transition: all 0.2s;
-            background: #f1f5f9;
-            color: #1e293b;
+            background: #f1f3f4;
+            color: #1f1f1f;
         }
         button.primary {
-            background: #2a5298;
+            background: #1a73e8;
             color: white;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
         }
         button.primary:hover {
-            background: #1e3c72;
-            transform: scale(1.02);
+            background: #1765cc;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
         }
         button.danger {
-            background: #fee2e2;
-            color: #b91c1c;
+            background: #fce8e6;
+            color: #c5221f;
         }
         button.danger:hover {
-            background: #fecaca;
+            background: #fad2cf;
         }
         button.secondary {
-            background: #eef2ff;
-            color: #2a5298;
+            background: #f1f3f4;
+            color: #1f1f1f;
+        }
+        button.secondary:hover {
+            background: #e8eaed;
         }
         /* Table */
         .table-wrapper {
             overflow-x: auto;
-            border-radius: 20px;
-            margin-top: 16px;
+            border-radius: 16px;
         }
         table {
             width: 100%;
@@ -150,72 +153,71 @@
         th {
             text-align: left;
             padding: 12px 8px;
-            background: #f8fafc;
-            font-weight: 600;
-            font-size: 0.8rem;
-            color: #475569;
-            border-bottom: 1px solid #e2e8f0;
+            font-weight: 500;
+            font-size: 0.75rem;
+            color: #5f6368;
+            border-bottom: 1px solid #e8eaed;
         }
         td {
             padding: 12px 8px;
-            border-bottom: 1px solid #f0f2f5;
-            font-size: 0.9rem;
+            border-bottom: 1px solid #f1f3f4;
+            font-size: 0.85rem;
         }
         .shortcut-alias {
+            background: #e8f0fe;
+            color: #1a73e8;
             font-family: monospace;
-            font-weight: 600;
-            background: #eef2ff;
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 40px;
+            font-weight: 500;
+            padding: 2px 8px;
+            border-radius: 30px;
             font-size: 0.8rem;
+            display: inline-block;
         }
         .logs-container {
             max-height: 320px;
             overflow-y: auto;
-            border-radius: 20px;
-            background: #fafcff;
-            padding: 8px;
+            border-radius: 16px;
+            background: #fafbfc;
+            padding: 4px;
         }
         .log-entry {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
-            padding: 10px 12px;
-            border-bottom: 1px solid #ecf3fa;
+            font-family: monospace;
+            font-size: 0.75rem;
+            padding: 8px 12px;
+            border-bottom: 1px solid #eef2f6;
             display: flex;
             align-items: baseline;
             gap: 12px;
             flex-wrap: wrap;
         }
         .log-time {
-            color: #8896b0;
-            font-size: 0.7rem;
+            color: #80868b;
         }
         .log-alias {
-            background: #eef2ff;
+            background: #e8f0fe;
             padding: 2px 8px;
             border-radius: 30px;
-            font-weight: 600;
-            color: #2a5298;
+            font-weight: 500;
+            color: #1a73e8;
         }
         .stat-number {
-            font-size: 2rem;
-            font-weight: 700;
-            color: #1e293b;
+            font-size: 1.8rem;
+            font-weight: 500;
+            color: #202124;
             line-height: 1.2;
         }
         .stat-label {
-            color: #5b6e8c;
-            font-size: 0.8rem;
+            color: #5f6368;
+            font-size: 0.75rem;
         }
         hr {
             margin: 20px 0;
             border: none;
-            border-top: 1px solid #ecf3fa;
+            border-top: 1px solid #e8eaed;
         }
-        @media (max-width: 900px) {
-            .dashboard { grid-template-columns: 1fr; }
-            body { padding: 20px; }
+        @media (max-width: 800px) {
+            .grid { grid-template-columns: 1fr; }
+            body { padding: 16px; }
         }
     </style>
 </head>
@@ -223,11 +225,11 @@
 <div class="container">
     <div class="header">
         <h1>⚡ Shortcut Expander</h1>
-        <p>Type alias + <kbd style="background:#eef2ff;padding:2px 8px;border-radius:20px;">TAB</kbd> in PowerShell → expands & copies to clipboard</p>
+        <p>Type <kbd>alias</kbd> + <kbd>TAB</kbd> in PowerShell or bash → expands & copies to clipboard</p>
     </div>
 
-    <div class="dashboard">
-        <!-- Left: Manage Shortcuts -->
+    <div class="grid">
+        <!-- Left Panel -->
         <div class="card">
             <div class="card-header">
                 <h2>✏️ Manage shortcuts</h2>
@@ -239,59 +241,44 @@
                         <input type="text" id="alias" placeholder="e.g., g, thanks, forloop" autocomplete="off" required>
                     </div>
                     <div class="form-group">
-                        <label>Expansion text (supports code, URLs, templates)</label>
-                        <textarea id="value" rows="5" placeholder="Paste any text, code snippet, or URL..."></textarea>
+                        <label>Expansion text</label>
+                        <textarea id="value" rows="5" placeholder="Any text, code snippet, or URL..."></textarea>
                     </div>
                     <div class="button-group">
-                        <button type="submit" class="primary">➕ Add / Update</button>
+                        <button type="submit" class="primary">Add / Update</button>
                         <button type="button" id="clearBtn" class="secondary">Clear</button>
                     </div>
                 </form>
-
                 <hr>
                 <div style="display: flex; justify-content: space-between; align-items: baseline;">
-                    <h3 style="font-weight: 500;">📋 All shortcuts</h3>
-                    <span style="font-size:0.7rem; color:#8896b0;" id="shortcutCountBadge"></span>
+                    <h3 style="font-weight: 500; font-size: 0.9rem;">All shortcuts</h3>
+                    <span style="font-size:0.7rem; color:#5f6368;" id="shortcutCountBadge"></span>
                 </div>
                 <div class="table-wrapper">
                     <table>
-                        <thead>
-                            <tr><th>Alias</th><th>Preview</th><th style="width:100px">Action</th></tr>
-                        </thead>
+                        <thead><tr><th>Alias</th><th>Preview</th><th style="width:100px">Actions</th></tr></thead>
                         <tbody id="shortcutsList"></tbody>
                     </table>
                 </div>
             </div>
         </div>
 
-        <!-- Right: Stats & Logs -->
+        <!-- Right Panel -->
         <div class="card">
             <div class="card-header">
                 <h2>📊 Activity</h2>
             </div>
             <div class="card-content">
                 <div style="display: flex; gap: 32px; margin-bottom: 24px;">
-                    <div>
-                        <div class="stat-number" id="totalCount">0</div>
-                        <div class="stat-label">total shortcuts</div>
-                    </div>
-                    <div>
-                        <div class="stat-number" id="totalExpansions">0</div>
-                        <div class="stat-label">expansions</div>
-                    </div>
-                    <div>
-                        <div class="stat-label">last expansion</div>
-                        <div id="lastExpansion" style="font-size:0.8rem; color:#2a5298;">Never</div>
-                    </div>
+                    <div><div class="stat-number" id="totalCount">0</div><div class="stat-label">shortcuts</div></div>
+                    <div><div class="stat-number" id="totalExpansions">0</div><div class="stat-label">expansions</div></div>
+                    <div><div class="stat-label">Last expansion</div><div id="lastExpansion" style="font-size:0.8rem; color:#1a73e8;">Never</div></div>
                 </div>
-                <button id="clearLogsBtn" class="danger" style="margin-bottom: 20px;">🗑️ Clear logs</button>
-                
-                <h3 style="font-weight: 500; margin-bottom: 12px;">📜 Live expansion log</h3>
-                <div id="logs" class="logs-container">
-                    <div style="text-align:center; color:#8896b0;">Loading...</div>
-                </div>
+                <button id="clearLogsBtn" class="danger" style="margin-bottom: 20px;">Clear logs</button>
+                <h3 style="font-weight: 500; font-size: 0.9rem; margin-bottom: 12px;">📜 Live log</h3>
+                <div id="logs" class="logs-container"></div>
                 <div style="margin-top: 16px;">
-                    <button id="refreshLogsBtn" class="secondary">⟳ Refresh</button>
+                    <button id="refreshLogsBtn" class="secondary">Refresh</button>
                 </div>
             </div>
         </div>
@@ -304,10 +291,7 @@
     function escapeHtml(text) {
         if (!text) return '';
         return text.replace(/[&<>]/g, function(m) {
-            if (m === '&') return '&amp;';
-            if (m === '<') return '&lt;';
-            if (m === '>') return '&gt;';
-            return m;
+            return m === '&' ? '&amp;' : (m === '<' ? '&lt;' : '&gt;');
         });
     }
 
@@ -324,7 +308,7 @@
             const row = tbody.insertRow();
             row.insertCell(0).innerHTML = '<span class="shortcut-alias">' + escapeHtml(alias) + '</span>';
             row.insertCell(1).innerHTML = escapeHtml(preview);
-            const actionCell = row.insertCell(2);
+            const cell = row.insertCell(2);
             const editBtn = document.createElement('button');
             editBtn.textContent = 'Edit';
             editBtn.className = 'secondary';
@@ -334,8 +318,8 @@
             delBtn.textContent = 'Del';
             delBtn.className = 'danger';
             delBtn.onclick = (function(a) { return function() { deleteShortcut(a); }; })(alias);
-            actionCell.appendChild(editBtn);
-            actionCell.appendChild(delBtn);
+            cell.appendChild(editBtn);
+            cell.appendChild(delBtn);
         }
         document.getElementById('shortcutCountBadge').innerText = count ? count + ' shortcuts' : '';
     }
@@ -343,17 +327,17 @@
     async function loadLogs() {
         const res = await fetch('/api/logs');
         const logs = await res.json();
-        const logsDiv = document.getElementById('logs');
-        logsDiv.innerHTML = '';
-        if (logs.length === 0) {
-            logsDiv.innerHTML = '<div style="text-align:center;color:#8896b0;">✨ No expansions yet — type alias + TAB in PowerShell</div>';
+        const divLogs = document.getElementById('logs');
+        divLogs.innerHTML = '';
+        if (!logs.length) {
+            divLogs.innerHTML = '<div style="text-align:center;color:#5f6368;">✨ No expansions yet — type alias + TAB</div>';
             return;
         }
         for (const log of logs) {
-            const div = document.createElement('div');
-            div.className = 'log-entry';
-            div.innerHTML = '<span class="log-time">' + escapeHtml(log.timestamp) + '</span> <span class="log-alias">' + escapeHtml(log.alias) + '</span> → <span style="font-family:monospace;">' + escapeHtml(log.preview) + '</span>';
-            logsDiv.appendChild(div);
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = '<span class="log-time">' + escapeHtml(log.timestamp) + '</span> <span class="log-alias">' + escapeHtml(log.alias) + '</span> → <span>' + escapeHtml(log.preview) + '</span>';
+            divLogs.appendChild(entry);
         }
     }
 
@@ -403,13 +387,12 @@
     });
 
     document.getElementById('clearLogsBtn').addEventListener('click', async () => {
-        if (confirm('Clear all expansion logs?')) {
+        if (confirm('Clear all logs?')) {
             await fetch('/api/clear-logs', { method: 'POST' });
             await loadLogs();
             await loadStats();
         }
     });
-
     document.getElementById('refreshLogsBtn').addEventListener('click', () => loadLogs());
     document.getElementById('clearBtn').addEventListener('click', () => {
         document.getElementById('alias').value = '';
